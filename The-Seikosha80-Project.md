@@ -123,3 +123,7 @@ And finally, with this mod the RTC drops to less than a single microamp when in 
 Below is an image showing all the modifications altogether (please ignore my terrible ~pad-destruction~ de-soldering techniques):
 
 <img src="https://github.com/comododragon/seikosha80/blob/main/wiki/rtcallmods.jpeg?raw=true" alt="drawing" width="800"/>
+
+And below is the schematic part related to the DS3231 board, with all modifications:
+
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/ds3231boardsch.jpeg?raw=true" alt="drawing" width="600"/>
