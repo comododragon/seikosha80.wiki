@@ -120,6 +120,6 @@ And finally, with this mod the RTC drops to less than a single microamp when in 
 
 <img src="https://github.com/comododragon/seikosha80/blob/main/wiki/rtconvbat.jpeg?raw=true" alt="drawing" width="400"/>
 
-Below is an image showing all the modifications altogether:
+Below is an image showing all the modifications altogether (please ignore my terrible ~pad-destruction~ de-soldering techniques):
 
 <img src="https://github.com/comododragon/seikosha80/blob/main/wiki/rtcallmods.jpeg?raw=true" alt="drawing" width="800"/>
