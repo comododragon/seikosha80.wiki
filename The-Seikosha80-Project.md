@@ -58,10 +58,68 @@ For the audio, I decided to go with the LM386 amplifier. Also available in small
 
 The restriction of using off-the-shelf Arduino boards was a real problem. Although you can easily power an Arduino Nano using batteries, they wouldn't last long due to the linear regulator used in these boards. For the months-long autonomy that I wanted, we need power consumption to be in the microamps level.
 
-I had some ideas at the time, for example to remove the linear regulator and power the board directly using unregulated power from batteries. But, I had some real problem by finding the suitable unregulated voltage range for all components (well, this is why you use a regulator...). I tried to find some really low-power regulators, but they were all unfit for one reason or another.
+I had some ideas at the time, for example to remove the linear regulator and power the board directly using unregulated power from batteries. But, I had some real problem by finding the suitable unregulated voltage range for all components (well, this is why you use a regulator...). I tried to find some really low-power regulators, but they were all unfit for one reason or another (e.g. cost, availability, or my lack of electronics knowledge).
 
 I also encountered another issue that I wasn't expecting: memory. Since I am not synthesising the chimes, I would store the WAV files. They would take at least a couple of MBs, even in low quality (Mono 8-bit 8kHz). This means I needed an external memory chip.
 
 At the time, many challenges arised and I had other issues in my life to take care of (like a PhD). So, this project became quite abandoned for a couple of years, with the components taking dust on my table.
 
 # Second attempt, finally a kickoff (2024-)
+
+It is 2024, my grandma has passed away for almost two years already (rest in peace), and I decided to give another try to this project. Unfortunately, my grandma wouldn't be able to appreciate the result, but at least is one less abandoned project.
+
+I decided to go full standalone and use discrete components, no off-the-shelf boards (I was a bit inspired by watching too many BigClive videos on Youtube...). I realised that the ATMega microprocessor is such a versatile component that can be powered with as little as batteries, some capacitors, and a resistor for the reset pullup. That's it. So, why not build my own board?
+
+As soon as I removed this "only Arduino Nano" restriction, the problem became much easier and I actually found several ideas on the Arduino forums that could work as a base. For example, Nick Gammon developed a battery-powered temperature logger to be used in a museum down under in Australia. He used the ATMega328P, it was battery powered, used RTC, and had a power on/off mechanism using a P-MOSFET. The FET was used to power on/off the power-hungry devices, leaving only the ATMega fully powered by the battery. This way, the batteries can last for months. The project can be found [here](https://www.gammon.com.au/forum/?id=12106), and it is an interesting read.
+
+This project was a perfect base for my application, given some changes that I would need for my own objectives. All components are easily available (apart from the PFETs, I had to order them from AliExpress, but they were quite cheap).
+
+I decided to stick with 3 AA/AAA batteries. That would give me 1.65V x 3 = 4.95V when full, and I am expecting something around 1.1V x 3 = 3.3V when depleted. So, ideally, the device has to work in this range: 3.3-4.95V.
+
+After much work and thoughts, I was able to put together a first prototype (Revision 1) for this project. The schematic is available [here](https://github.com/comododragon/seikosha80/blob/main/schematics/rev1/kicadproj/output.pdf).
+
+Below is the picture of Revision 1:
+
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/rev1.jpeg?raw=true" alt="drawing" width="600"/>
+
+So far, it has been operating quite well. Power consumption is extremely low (after weeks of operation, each cell is still around 1.4V), which makes me believe this prototype will be able to reach the many-months of operation that I expect.
+
+Below, I detail each part of my quest towards the Revision 1.
+
+## Real-Time Clock
+
+The DS3231 board is very straightforward to use:
+
+- Power `VCC`
+- Ground `GND`
+- Communicate with the RTC using the I2C wires `SDA` and `SCL`
+- Use the `SQW` pin to gate the PFET. `SQW` is open drain, and when an alarm triggers, the DS3231 pulls it low. That can be used to power the PFET and feed the rest of the components (audio, sdcard...)
+
+Since this board will be powered up at all times by the battery, we must ensure that everything unnecessary must be removed or disabled. I desoldered the following components:
+
+- The LED and its resistor;
+- The charging diode and its resistor;
+-- Due to this charging diode, this board is actually suitable for LIR2032 rechargeable coin cells. Many stores say that one can simply use a CR3032 non-rechargeable coin cell. However, using this board as is **WILL** trickle-charge your CR2032, and that is a bad idea. I had a good online source for this, but unfortunately I lost it. Since I won't use any coin cell, I will just remove this nonsense anyway;
+- This board comes with a handy memory chip. It is too small to my application though, so I just removed it, along with its resistor array used for pull-ups;
+- Since I am not going to use a coin cell, I removed the coin cell holder as well.
+
+However, I noticed that the DS3231 was still consuming something around 120 microamps even when going into standby. This is already considering that the square wave output `32KHZ` is disabled (it is enabled by default when the RTC is powered up, so we have to manually disable it via I2C). Although this is not a huge issue, I know that this RTC can do less, so why not go lower?
+
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/rtconvcc.jpeg?raw=true" alt="drawing" width="400"/>
+
+Two things are needed to achieve ultra-low power with this RTC: the 32kHz square wave must be turned off and the RTC shall be powered by `VBAT` instead of `VCC`. The first one can be solved via software, but the second one requires a physical hack on the board. Luckily, there is a neat way of doing that:
+
+- First, cut the `VCC` leg on the DS3231 chip. That effectively disconnects the `VCC` rail of the board from the `VCC` pin;
+- Then, solder a wire between `VCC` and `VBAT`. Since we removed the battery holder, `VBAT` is directly accessible from the through-hole where the positive terminal for the battery holder was present. And for the VCC, this DS3231 board usually has a `VCC` through-hole on the other side that is usually reserved for the memory chip. However, this `VCC` pin is directly connected to the whole `VCC` rail. Since we cut the `VCC` pin from the DS3231 chip itself, shunting the `VCC` rail to the positive battery rail effectively connects the board's `VCC` pin to the chip's `VBAT`, which is exactly what we want.
+
+With this solution, we can use the board's `VCC` pin to feed directly `VBAT`. Below is a figure exemplifying these two steps:
+
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/rtcvccmod.jpeg?raw=true" alt="drawing" width="800"/>
+
+And finally, with this mod the RTC drops to less than a single microamp when in standby. That is **VERY** low and more than sufficient for our application:
+
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/rtconvbat.jpeg?raw=true" alt="drawing" width="400"/>
+
+Below is an image showing all the modifications altogether:
+
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/rtcallmods.jpeg?raw=true" alt="drawing" width="800"/>
