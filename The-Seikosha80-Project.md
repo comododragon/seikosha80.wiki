@@ -84,6 +84,16 @@ Below is the picture of Revision 1:
 
 So far, it has been operating quite well. Power consumption is extremely low (after weeks of operation, each cell is still around 1.4V), which makes me believe this prototype will be able to reach the many-months of operation that I expect.
 
+This device includes the following components:
+
+- **Three AA/AAA** batteries;
+- A **DS3231 RTC** that keeps track of time, and is configured to trigger an alarm every fifteen minutes;
+- A speaker and an **LM386 amplifier** to play the chimes;
+- A **microSD board**, that holds the microSD containing the chimes;
+- **Two PFETs**, one for reverse polarity protection, and one that controls the audio/sdcard power rails;
+- **Two pushbuttons**, one for advancing one hour, and one for advancing fifteen minutes;
+- An **ATMega328P microcontroller**, responsible for configuring the RTC, reading the SD card and playing the audio.
+
 Below, I detail each part of my quest towards the Revision 1.
 
 ## Real-Time Clock
