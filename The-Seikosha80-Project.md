@@ -99,7 +99,7 @@ Since this board will be powered up at all times by the battery, we must ensure 
 
 - The LED and its resistor;
 - The charging diode and its resistor;
--- Due to this charging diode, this board is actually suitable for LIR2032 rechargeable coin cells. Many stores say that one can simply use a CR3032 non-rechargeable coin cell. However, using this board as is **WILL** trickle-charge your CR2032, and that is a bad idea. I had a good online source for this, but unfortunately I lost it. Since I won't use any coin cell, I will just remove this nonsense anyway;
+    - Due to this charging diode, this board is actually suitable for LIR2032 rechargeable coin cells. Many stores say that one can simply use a CR3032 non-rechargeable coin cell. However, using this board as is **WILL** trickle-charge your CR2032, and that is a bad idea. I had a good online source for this, but unfortunately I lost it. Since I won't use any coin cell, I will just remove this nonsense anyway;
 - This board comes with a handy memory chip. It is too small to my application though, so I just removed it, along with its resistor array used for pull-ups;
 - Since I am not going to use a coin cell, I removed the coin cell holder as well.
 
