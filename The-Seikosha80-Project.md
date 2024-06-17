@@ -172,3 +172,59 @@ The specific board that I am using here has the 3.3V regulator and level shifter
 Here is the schematic part for this daughter board:
 
 <img src="https://github.com/comododragon/seikosha80/blob/main/wiki/microsdboardsch.jpeg?raw=true" alt="drawing" width="800"/>
+
+## The PFETs
+
+MOSFETs always confused me, but I think I got the idea with this project. I am using a very similar configuration to the temperature logger from Nick Gammon. There are two PFETs: one for reverse polarity protection, and one for the power gating.
+
+### Reverse polarity protection
+
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/pfetrevpol.jpeg?raw=true" alt="drawing" width="400"/>
+
+Because why not? The simplest way of protecting from reverse polarity is using a single diode, but they have a voltage drop that can really be a pain in low-voltage applications.
+
+I am using the same configuration as in Gammon's device. There is a pretty neat video from [Afrotechmods](https://www.youtube.com/watch?v=IrB-FPcv1Dc) explaining why this is a better solution.
+
+### Power gating
+
+Since I want the batteries to last for months, all powered components must have a really low standby current. In Revision 1, only the RTC and the microcontroller are powered at all time. Their standby current is on the microamp level, so power consumption, so far, seems really low.
+
+All other components are powered by a PFET instead. The gate is controller by the microcontroller and by the RTC alarm. It is an open drain configuration, so both microcontroller and the RTC can enable and hold the PFET active.
+
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/pfetgating.jpeg?raw=true" alt="drawing" width="400"/>
+
+On the schematic, there are two power rails:
+
+1. `+BATT`: the positive battery terminal. Connected to the PFET, RTC, and microcontroller;
+2. `VCC`: the gated positive rail. Connected to the microSD card and audio amplifier boards.
+
+### Choosing the right PFET
+
+At first, I decided to use the same PFETs that Gammon used. That is, an FQP27P06 for the reverse polarity protection, and an FQP47P06 for the power gating. These are quite cheap on AliExpress.
+
+They worked quite well for a couple of weeks, then the device started to become wonky. Sometimes, the PFET wouldn't turn fully off and the system remained on an unstable inoperable state. Then, watching Afrotech's video, i started to raise suspicion on the Vgs value for these PFETs. Vgs has to be below -4V in order to turn on the PFET. I believe that my batteries started to get a bit low on voltage, and there could be some voltage drops on which Vgs would go below -4V. Remember, I am not regulating anything.
+
+I decided that perhaps would be better to go after some PFETs with smaller Vgs values. That - in my assumption - will allow the device to operate more stable when batteries are mid to low life.
+
+There are several PFETs with lower Vgs: FDN302P, IRLML2244, SI2323. However, I couldn't find a single PFET on this level that weren't surface-mount components.
+
+I decided to stick with the SI2323 for some reasons:
+
+- They are cheap and readily available on AliExpress. I couldn't find any of these SMD PFETs on national stores;
+- The ratings are within our needs:
+    - Absolute Vds = 20V, way above our maximum total battery voltage of 4.95V;
+    - Absolute Vgs = 8V, also way above 4.95V;
+    - Vgs = -1V, which is way below our minimum expected operating voltage of 3.3V. This means that the PFET remains in a stable ON/OFF state even when our batteries are about to die;
+    - Rds is a bit higher than the FQPxxP06 PFETs, but nothing to be concerned of.
+
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/si2323.jpeg?raw=true" alt="drawing" width="400"/>
+
+I was also able to find some SMD adapters. With these, we are able to use an SOT-23 SMD PFET as an TO-220 pass-through component.
+
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/pfetadapters.jpeg?raw=true" alt="drawing" width="400"/>
+
+I have then proceeded to soldering these tiny components on the adapters. I have also soldered some legs, and now these can easily replace the FQPxxP06 PFETs. Please, don't mind my fantastic soldering proficiency.
+
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/pfets.jpeg?raw=true" alt="drawing" width="600"/>
+
+So far, things seems to be working well. No unstable states so far.
