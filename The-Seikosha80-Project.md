@@ -137,3 +137,17 @@ Below is an image showing all the modifications altogether (please ignore my ter
 And below is the schematic part related to the DS3231 board, with all modifications:
 
 <img src="https://github.com/comododragon/seikosha80/blob/main/wiki/ds3231boardsch.jpeg?raw=true" alt="drawing" width="600"/>
+
+## Audio Amplifier and Speaker
+
+For the audio part I am simply using an LM386 board. These are readily available on hobbyist stores. For the speaker, I am currently using 8 Ohms, 0.5 W, but I intend to put something a bit stronger soon.
+
+This board - as almost any Arduino-hobbyist-ish boards - has a power LED. I intend to remove it in future revisions, but as of now I just left it. Since this board is only powered when a chime is being played, it does not affect much on the total power consumption.
+
+For the audio input, ideally we would use a DAC. Perhaps I will use one in the future, but as of now I am using a PWM output of the microcontroller. This solution is very simple and works reasonably well.
+
+I still don't know if the LM386 is going to be a perfect choice, because the LM386 datasheet says that the minimum operating voltage is 4 V. If I intend to go below 4 V, the LM386 may not work. I am still investigating. I have bought some alternative components that may come as plan B: LM4871 and NS8002.
+
+The figure below shows the schematic part related to the audio output:
+
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/lm386boardsch.jpeg?raw=true" alt="drawing" width="600"/>
