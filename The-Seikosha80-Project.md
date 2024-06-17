@@ -105,7 +105,7 @@ The DS3231 board is very straightforward to use:
 - Communicate with the RTC using the I2C wires `SDA` and `SCL`
 - Use the `SQW` pin to gate the PFET. `SQW` is open drain, and when an alarm triggers, the DS3231 pulls it low. That can be used to power the PFET and feed the rest of the components (audio, sdcard...)
 
-Since this board will be powered up at all times by the battery, we must ensure that everything unnecessary must be removed or disabled. I desoldered the following components:
+Since this board will be powered up at all times by the battery, I must ensure that everything unnecessary must be removed or disabled. I desoldered the following components:
 
 - The LED and its resistor;
 - The charging diode and its resistor;
@@ -120,13 +120,13 @@ However, I noticed that the DS3231 was still consuming something around 120 micr
 Two things are needed to achieve ultra-low power with this RTC: the 32kHz square wave must be turned off and the RTC shall be powered by `VBAT` instead of `VCC`. The first one can be solved via software, but the second one requires a physical hack on the board. Luckily, there is a neat way of doing that:
 
 - First, cut the `VCC` leg on the DS3231 chip. That effectively disconnects the `VCC` rail of the board from the `VCC` pin;
-- Then, solder a wire between `VCC` and `VBAT`. Since we removed the battery holder, `VBAT` is directly accessible from the through-hole where the positive terminal for the battery holder was present. And for the VCC, this DS3231 board usually has a `VCC` through-hole on the other side that is usually reserved for the memory chip. However, this `VCC` pin is directly connected to the whole `VCC` rail. Since we cut the `VCC` pin from the DS3231 chip itself, shunting the `VCC` rail to the positive battery rail effectively connects the board's `VCC` pin to the chip's `VBAT`, which is exactly what we want.
+- Then, solder a wire between `VCC` and `VBAT`. Since I removed the battery holder, `VBAT` is directly accessible from the through-hole where the positive terminal for the battery holder was present. And for the VCC, this DS3231 board usually has a `VCC` through-hole on the other side that is usually reserved for the memory chip. However, this `VCC` pin is directly connected to the whole `VCC` rail. Since we cut the `VCC` pin from the DS3231 chip itself, shunting the `VCC` rail to the positive battery rail effectively connects the board's `VCC` pin to the chip's `VBAT`, which is exactly what we want.
 
-With this solution, we can use the board's `VCC` pin to feed directly `VBAT`. Below is a figure exemplifying these two steps:
+With this solution, I can use the board's `VCC` pin to feed directly `VBAT`. Below is a figure exemplifying these two steps:
 
 <img src="https://github.com/comododragon/seikosha80/blob/main/wiki/rtcvccmod.jpeg?raw=true" alt="drawing" width="800"/>
 
-And finally, with this mod the RTC drops to less than a single microamp when in standby. That is **VERY** low and more than sufficient for our application:
+And finally, with this mod the RTC drops to less than a single microamp when in standby. That is **VERY** low and more than sufficient for my application:
 
 <img src="https://github.com/comododragon/seikosha80/blob/main/wiki/rtconvbat.jpeg?raw=true" alt="drawing" width="400"/>
 
@@ -211,15 +211,15 @@ There are several PFETs with lower Vgs: FDN302P, IRLML2244, SI2323. However, I c
 I decided to stick with the SI2323 for some reasons:
 
 - They are cheap and readily available on AliExpress. I couldn't find any of these SMD PFETs on national stores;
-- The ratings are within our needs:
-    - Absolute Vds = 20V, way above our maximum total battery voltage of 4.95V;
+- The ratings are within my needs:
+    - Absolute Vds = 20V, way above maximum total battery voltage of 4.95V;
     - Absolute Vgs = 8V, also way above 4.95V;
-    - Vgs = -1V, which is way below our minimum expected operating voltage of 3.3V. This means that the PFET remains in a stable ON/OFF state even when our batteries are about to die;
+    - Vgs = -1V, which is way below minimum expected operating voltage of 3.3V. This means that the PFET remains in a stable ON/OFF state even when the batteries are about to die;
     - Rds is a bit higher than the FQPxxP06 PFETs, but nothing to be concerned of.
 
 <img src="https://github.com/comododragon/seikosha80/blob/main/wiki/si2323.jpeg?raw=true" alt="drawing" width="400"/>
 
-I was also able to find some SMD adapters. With these, we are able to use an SOT-23 SMD PFET as an TO-220 pass-through component.
+I was also able to find some SMD adapters. With these, I am able to use an SOT-23 SMD PFET as an TO-220 pass-through component.
 
 <img src="https://github.com/comododragon/seikosha80/blob/main/wiki/pfetadapters.jpeg?raw=true" alt="drawing" width="400"/>
 
