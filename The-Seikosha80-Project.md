@@ -183,13 +183,13 @@ MOSFETs always confused me, but I think I got the idea with this project. I am u
 
 Because why not? The simplest way of protecting from reverse polarity is using a single diode, but they have a voltage drop that can really be a pain in low-voltage applications.
 
-I am using the same configuration as in Gammon's device. There is a pretty neat video from [Afrotechmods](https://www.youtube.com/watch?v=IrB-FPcv1Dc) explaining why this is a better solution.
+I am using the same configuration as in Gammon's device. There is a pretty neat video from [Afrotechmods](https://www.youtube.com/watch?v=IrB-FPcv1Dc) explaining why this is a good solution.
 
 ### Power gating
 
 Since I want the batteries to last for months, all powered components must have a really low standby current. In Revision 1, only the RTC and the microcontroller are powered at all time. Their standby current is on the microamp level, so power consumption, so far, seems really low.
 
-All other components are powered by a PFET instead. The gate is controller by the microcontroller and by the RTC alarm. It is an open drain configuration, so both microcontroller and the RTC can enable and hold the PFET active.
+All other components are powered through a PFET instead. The gate is controller by the microcontroller and by the RTC alarm. It is an open drain configuration, so both microcontroller and the RTC can enable and hold the PFET active.
 
 <img src="https://github.com/comododragon/seikosha80/blob/main/wiki/pfetgating.jpeg?raw=true" alt="drawing" width="400"/>
 
