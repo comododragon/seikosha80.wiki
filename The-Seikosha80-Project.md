@@ -136,7 +136,7 @@ Below is an image showing all the modifications altogether (please ignore my ter
 
 And below is the schematic part related to the DS3231 board, with all modifications:
 
-<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/ds3231boardsch.jpeg?raw=true" alt="drawing" width="600"/>
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/ds3231boardsch.jpeg?raw=true" alt="drawing" width="800"/>
 
 ## Audio Amplifier and Speaker
 
@@ -144,10 +144,31 @@ For the audio part I am simply using an LM386 board. These are readily available
 
 This board - as almost any Arduino-hobbyist-ish boards - has a power LED. I intend to remove it in future revisions, but as of now I just left it. Since this board is only powered when a chime is being played, it does not affect much on the total power consumption.
 
-For the audio input, ideally we would use a DAC. Perhaps I will use one in the future, but as of now I am using a PWM output of the microcontroller. This solution is very simple and works reasonably well.
+For the audio input, ideally I would use a DAC. Perhaps I will use one in the future, but as of now I am using a PWM output of the microcontroller. This solution is very simple and works reasonably well.
 
 I still don't know if the LM386 is going to be a perfect choice, because the LM386 datasheet says that the minimum operating voltage is 4 V. If I intend to go below 4 V, the LM386 may not work. I am still investigating. I have bought some alternative components that may come as plan B: LM4871 and NS8002.
 
 The figure below shows the schematic part related to the audio output:
 
-<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/lm386boardsch.jpeg?raw=true" alt="drawing" width="600"/>
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/lm386boardsch.jpeg?raw=true" alt="drawing" width="800"/>
+
+## MicroSD Card Reader
+
+I am not synthesising or mixing the chimes, which means that I have to store fifteen uncompressed audio samples:
+
+- 12 full-hour samples
+- 1 sample for one quarter
+- 1 sample for half an hour
+- 1 sample for three quarters
+
+I need some few MBs to store all this. I could use some simple memory chips, but I was too lazy to create any type of supporting peripherals for programming these memories. SD/microSD cards are very easy to load from an PC, and there are hobbyist boards for them, so I decided to stick with SD/microSD.
+
+I am using an microSD board that includes a 3.3V regulator for the card, and a level shifter for all interfaces between the microcontroller and the card. Hobbyist stores and AliExpress are flooded with SD card boards that only provides a 3.3V regulator but no level shifter. SD cards are intended to operate at around 3.3V, so connecting the ATMega328P pins directly to the card can damage the latter. My - proposed - operating range for my device is 3.3-4.95 V, so this is way above the acceptable level for an SD card.
+
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/microsdcardboard.jpeg?raw=true" alt="drawing" width="400"/>
+
+The specific board that I am using here has the 3.3V regulator and level shifter (more specifically a 74VHCT125). I can safely connect this board to the SPI ports of my microcontroller, and everyone can be happy.
+
+Here is the schematic part for this daughter board:
+
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/microsdboardsch.jpeg?raw=true" alt="drawing" width="800"/>
