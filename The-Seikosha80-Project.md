@@ -228,3 +228,15 @@ I have then proceeded to soldering these tiny components on the adapters. I have
 <img src="https://github.com/comododragon/seikosha80/blob/main/wiki/pfets.jpeg?raw=true" alt="drawing" width="600"/>
 
 So far, things seems to be working well. No unstable states so far.
+
+## Pushbuttons
+
+Currently, Revision 1 has two pushbuttons for time adjustment:
+
+- Hour adjustment: when pressed, the RTC is set to the next full hour (and the chime is played)
+- Quarter adjustment: when pressed, the RTC is set to the next quarter (and the chime is played)
+
+I plan to add two more buttons following the original Seikosha movement:
+
+- Volume switch: to toggle between low and high
+- Night mode: the device stops ringing on night times
