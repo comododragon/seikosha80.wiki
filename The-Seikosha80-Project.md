@@ -251,7 +251,7 @@ The microcontroller is one of the two components that are always powered, direct
 
 Here is the schematic part for the heart:
 
-<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/ucsch.jpeg?raw=true" alt="drawing" width="800"/>
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/ucsch.jpeg?raw=true" alt="drawing" width="600"/>
 
 Along the usual connections (`VCC`, `AVCC`, `AREF`, `GND`, and `/RESET`), the following pins are connected:
 
