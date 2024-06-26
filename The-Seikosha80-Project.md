@@ -245,7 +245,7 @@ I plan to add two more buttons following the original Seikosha movement:
 
 For the microcontroller, I chose the ATmega328P-PU. Because why not? Straightforward to use from an Arduino background.
 
-<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/uc.jpeg?raw=true" alt="drawing" width="200"/>
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/uc.jpeg?raw=true" alt="drawing" width="300"/>
 
 Also, this microcontroller can be driven by a potato. Just connected directly to unregulated battery voltage, with 4 capacitors to provide smoothing, filtering, and analog reference. Then, pull `/RESET` high with a resistor and you are good. That's it.
 
