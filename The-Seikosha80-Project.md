@@ -245,6 +245,8 @@ I plan to add two more buttons following the original Seikosha movement:
 
 For the microcontroller, I chose the ATmega328P-PU. Because why not? Straightforward to use from an Arduino background.
 
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/uc.jpeg?raw=true" alt="drawing" width="200"/>
+
 Also, this microcontroller can be driven by a potato. Just connected directly to unregulated battery voltage, with 4 capacitors to provide smoothing, filtering, and analog reference. Then, pull `/RESET` high with a resistor and you are good. That's it.
 
 The microcontroller is one of the two components that are always powered, directly from battery. And when the right components are turned off, this chip is ideally low-power for this application.
@@ -265,3 +267,26 @@ Along the usual connections (`VCC`, `AVCC`, `AREF`, `GND`, and `/RESET`), the fo
 - `PD3`: open drain connection used wake up the microcontroller;
     - Can be pulled down by pressing the **15-min adjust** button;
 - `PD6`: PWM output used to generate the sound output.
+
+At first, I was not going to keep the ATmega powered at all time. It was also going to be connected to the post-PFET `VCC`. The RTC would be responsible for waking everyone up. However, I discarded this idea when I noticed two issues:
+
+- When waking up via button, it would have to be pressed long enough until the ATmega wakes up, and takes control of the PFET gate. If the button is released before that, the microcontroller would turn off. I don't know how much this would be, but I didn't like this idea at all;
+- Also, all pins coming from the RTC board are pulled up. Since the RTC is always energised, this means that these pins would always drive the ATmega pins. It is not recommended to leave pins powered when there is no power on the ATmega, as these currents could actually power the microcontroller up via the protection diodes. This is a no go.
+
+When I found out that the ATmega could go REALLY low power for my needs, then I decided to keep it energised at all times and just focus on the powerdown logic.
+
+### Programming the heart
+
+I am using the usual Arduino bootloader on this chip, because it really helps to flash it using a simple FTDI interface.
+
+All my ATmega328P-PU chips came virgin, so I had to flash the bootloader before I could use the FTDI programming method. I have created a pretty dodgy TSA-unapproved programmer using an Arduino Nano as ISP Programmer:
+
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/bootloaderpgmr.jpeg?raw=true" alt="drawing" width="600"/>
+
+After bootloader is loaded (heh), I have another pretty dodgy TSA-unapproved programmer on which I can interface with an FTDI board and flash the code:
+
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/ftdipgmr.jpeg?raw=true" alt="drawing" width="600"/>
+
+My original idea with this board was to be able to use it for both pre- and post-bootloader programming, as it interfaces with the RX/TX and the ICSP pins of the ATmega. However, I couldn't make the ICSP part to work, probably because relying on the internal oscillator for bootloader flash is quite flimsy. But for the FTDI part, it works quite well. I eventually bought an Arduino Uno that I could use instead, but turns out that it is easier to insert and remove the ATmega on the breadboard from my own circuit. So I am still using it for all my post-bootloader programmings.
+
+In order to avoid potential flashing errors, I have to make slight pressure with my thumb on the ATmega while it is being programmed. I call that TIF Socket (Thumb Insertion Force Socket).
