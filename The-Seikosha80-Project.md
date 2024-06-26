@@ -240,3 +240,28 @@ I plan to add two more buttons following the original Seikosha movement:
 
 - Volume switch: to toggle between low and high
 - Night mode: the device stops ringing on night times
+
+## The Microcontroller
+
+For the microcontroller, I chose the ATmega328P-PU. Because why not? Straightforward to use from an Arduino background.
+
+Also, this microcontroller can be driven by a potato. Just connected directly to unregulated battery voltage, with 4 capacitors to provide smoothing, filtering, and analog reference. Then, pull `/RESET` high with a resistor and you are good. That's it.
+
+The microcontroller is one of the two components that are always powered, directly from battery. And when the right components are turned off, this chip is ideally low-power for this application.
+
+Here is the schematic part for the heart:
+
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/ucsch.jpeg?raw=true" alt="drawing" width="800"/>
+
+Along the usual connections (`VCC`, `AVCC`, `AREF`, `GND`, and `/RESET`), the following pins are connected:
+
+- `PB2:5`: SPI connection to the microSD card;
+- `PC0:1`: will be used by the switches on next revision;
+- `PC4:5`: I2C connection to the RTC;
+- `PD2`: open drain connection used wake up the microcontroller;
+    - Pull-up resistor is located on the RTC board;
+    - Can be pulled down by the RTC when alarm is triggered;
+    - Can be pulled down by pressing the **hour adjust** button;
+- `PD3`: open drain connection used wake up the microcontroller;
+    - Can be pulled down by pressing the **15-min adjust** button;
+- `PD6`: PWM output used to generate the sound output.
