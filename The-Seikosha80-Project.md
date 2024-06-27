@@ -290,3 +290,126 @@ After bootloader is loaded (heh), I have another pretty dodgy TSA-unapproved pro
 My original idea with this board was to be able to use it for both pre- and post-bootloader programming, as it interfaces with the RX/TX and the ICSP pins of the ATmega. However, I couldn't make the ICSP part to work, probably because relying on the internal oscillator for bootloader flash is quite flimsy. But for the FTDI part, it works quite well. I eventually bought an Arduino Uno that I could use instead, but turns out that it is easier to insert and remove the ATmega on the breadboard from my own circuit. So I am still using it for all my post-bootloader programmings.
 
 In order to avoid potential flashing errors, I have to make slight pressure with my thumb on the ATmega while it is being programmed. I call that TIF Socket (Thumb Insertion Force Socket).
+
+## The Software
+
+Now, the software to tie all of this together.
+
+Current version is located at `source/0_bringup`. Most part of the code is self-explanatory with comments, so go have a look for deep details. The subsections below present the most important parts.
+
+### Makefile
+
+The project is built using `make`.
+
+You will need the AVR-related tools in order to build this, like `avr-gcc`. If you have Arduino IDE installed, you probably have it already. For Ubuntu, required packages are `gcc-avr`, `binutils-avr`, `avr-libc`, and `avrdude`. Other Linux distributions might be quite similar.
+
+Command `make help` brings the available targets (`make <target>`):
+- `program`: build the program and try to upload it to the ATmega using an FTDI;
+- `sdcard`: generate the binary image to be cloned on an microSD card;
+- `clean`: cleanup generated files.
+
+Make variables that can be changed:
+- `F_CPU`: microcontroller frequency, default is `8000000UL`;
+- `MCU`: target microcontroller, default is `atmega328p`;
+- `PORT`: target serial port, default is `/dev/ttyUSB0`;
+- `BAUD`: port baud rate, default is `57600`.
+
+### Main file
+
+The `src/main.c` file ties all together. Performs RTC, SD, audio calls, puts the device to sleep, detect button presses, etc.
+
+The sound part is handled by interrupts. While these interrupts are happening, the code is on a loop reading from the microSD card and writing to a ring buffer, used as cache. Read and write rate must be balanced so that no buffer overrun occurs, nor starvation.
+
+### Inputs
+
+The files `include/inputs.h` and `src/inputs.c` implement the interface with the buttons and interrupts.
+
+### Power
+
+The files `include/power.h` and `src/power.c` have functions related to power management, mainly preparing for power down and for managing the post-PFET `VCC` rail.
+
+### RTC
+
+The files `include/rtc.h` and `src/rtc.c` implement the function for communicating with the DS3231 RTC. It uses I2C to read date, alarm status, and write next alarms.
+
+The I2C calls are handled by a supporting library located at `include/twiutils.h` and `src/twiutils.c`.
+
+### SD
+
+The files `include/sd.h` and `src/sd.c` implements the logic to deal with the microSD card. This is not a perfect implementation, but has been working with absolutely no issues for weeks. I also ensured to test with both new and old cards. For example, currently I am using an 128MB TransFlash card from a very old phone (remember TransFlash?). Also tested with an 4GB microSD.
+
+This implementation was heavily based on the teaching of this reference: http://elm-chan.org/docs/mmc/mmc_e.html. The microSD is accessed in SPI mode, which is the most basic and low speed mode.
+
+With this current mode, the code has been optimised to maximise the reading bandwidth, including all potentially unnecessary overheads in the library. The ATmega is not able to hold a massively big array as cache, so current audio quality is Mono, 8-bit signed PCM, 10kHz sampling rate. Could be better, but for now is enough. The chimes are not that hi-fi anyway...
+
+SPI calls are handled by a supporting library located at `include/spiutils.h` and `src/spiutils.c`.
+
+### Sound
+
+The analog sound signal is generated using the PWM capability of the ATmega. Works reasonably OK. Implementation is on `include/sound.h` and `src/sound.c`.
+
+### Chime conversion and image file
+
+On `utils`, there is a Python 3 script that can be used to create a microSD card image with the chimes. It has a pretty self-explanatory help message:
+
+```
+Usage: ./utils/prepare_chime_files.py CHIMESFOLDER SDCARDIMG INDEXH
+
+    where CHIMESFOLDER points to a folder containing
+    15 wav files, named as follows:
+        quarter.wav
+        half.wav
+        threequarters.wav
+        01hour.wav
+        02hour.wav
+        03hour.wav
+        04hour.wav
+        05hour.wav
+        06hour.wav
+        07hour.wav
+        08hour.wav
+        09hour.wav
+        10hour.wav
+        11hour.wav
+        12hour.wav
+
+The names are self-explanatory.
+These files will be concatenated in this order to a binary image
+1 channel, 8 bit, 10000kHz
+Each wave will have 5 appended seconds of silence
+Before each wave file, an unsigned long is placed with the size in bytes of the wave file
+This binary image can be dd'ed to an sdcard
+And an "index.h" file will be generated with the file table
+```
+
+It generates a microSD card image named `sdcard.img`. This image can be directly cloned to a card **(always good to remind that THIS WILL DESTRUCT THE CONTENTS IN YOUR CARD)**. For the Seikosha chimes, the image size is no larger than 10MB.
+
+### Index
+
+The ATmega will read the chimes from the microSD card, but it needs the base address for each chime. There is no filesystem or file table.
+
+The microcontroller uses an address array with 16 elements named `sdCardIndex`. Each element points to the begin address of each chime, byte-addressed. The last element points to EOF.
+
+This file is automatically generated by `prepare_chime_files.py`. It must be copied to the `include/` folder before building the software.
+
+## Schematics and layouts
+
+The schematic and PCB layout files are located in `schematics_layouts/`. Tool being used is `KiCad` because it is free.
+
+Below is a print of current schematic:
+
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/sch.jpeg?raw=true" alt="drawing" width="800"/>
+
+The PDF file for Revision 1 can be found [here](#https://github.com/comododragon/seikosha80/blob/main/schematics_layouts/rev1/kicadproj/output.pdf).
+
+**PCB layouts will also be included in these projects.**
+
+## The old layout folder...
+
+There is an `old/layouts/` folder. Don't look there. These are preliminary layout for the breadboard circuits. I had no Internet at the time I was doing this, so please ignore the file format I used. Really, just nod and move on.
+
+## Next steps
+
+Current status is: testing revision 1 on breadboard. I want to see for how long it will work without breaking anything. After some months, battery voltage is 4.15V total.
+
+My next step is to create the PCB layout, then put the Revision 1 all together.
