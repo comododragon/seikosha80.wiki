@@ -400,7 +400,7 @@ Below is a print of current schematic:
 
 <img src="https://github.com/comododragon/seikosha80/blob/main/wiki/sch.jpeg?raw=true" alt="drawing" width="800"/>
 
-The PDF file for Revision 1 can be found [here](#https://github.com/comododragon/seikosha80/blob/main/schematics_layouts/rev1/kicadproj/output.pdf).
+The PDF file for Revision 1 can be found [here](https://github.com/comododragon/seikosha80/blob/main/schematics_layouts/rev1/kicadproj/output.pdf).
 
 **PCB layouts will also be included in these projects.**
 
