@@ -102,10 +102,6 @@ This device includes the following components:
 
 Below, I detail each part of my quest towards the Revision 1.
 
-## Updated with NS8002
-
-Current version is on PCB, using the NS8002 audio chip instead of LM386. Here's a picture:
-
 ## Real-Time Clock
 
 The DS3231 board is very straightforward to use:
@@ -152,7 +148,11 @@ And below is the schematic part related to the DS3231 board, with all modificati
 
 > **Note:** *For the "older" approach using LM386, see sub-section below.*
 
-I bought the following board containing an NS8002 (or equivalent) from AliExpress. I found this chip to be very interesting for multiple reasons:
+I bought the following board containing an NS8002 (or equivalent) from AliExpress:
+
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/ns8002.jpeg?raw=true" alt="drawing" width="400"/>
+
+I found this chip to be very interesting for multiple reasons:
 
 - **Single channel:** several audio boards for hobbyists are actually stereo. I don't need this, mono is fine by me;
 - **Low cost:** less than 2 US dollars;
