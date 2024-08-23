@@ -78,7 +78,7 @@ I decided to stick with 3 AA/AAA batteries. That would give me 1.65V x 3 = 4.95V
 
 After much work and thoughts, I was able to put together a first prototype (Revision 1) for this project. The schematic is available [here](https://github.com/comododragon/seikosha80/blob/main/schematics/rev1/kicadproj/output.pdf).
 
-Below is the picture of Revision 1:
+Below is the picture of Revision 1 on breadboard using LM386 as audio amplifier:
 
 <img src="https://github.com/comododragon/seikosha80/blob/main/wiki/rev1.jpeg?raw=true" alt="drawing" width="600"/>
 
@@ -96,7 +96,15 @@ This device includes the following components:
 - **Two pushbuttons**, one for advancing one hour, and one for advancing fifteen minutes;
 - An **ATMega328P microcontroller**, responsible for configuring the RTC, reading the SD card and playing the audio.
 
+**Update:** I have moved from the breadboard to a stripboard with assembled PCB. And I am currently using the NS8002 audio chip. Here's a picture of current setup:
+
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/board_rev1c_newaudio.jpeg?raw=true" alt="drawing" width="600"/>
+
 Below, I detail each part of my quest towards the Revision 1.
+
+## Updated with NS8002
+
+Current version is on PCB, using the NS8002 audio chip instead of LM386. Here's a picture:
 
 ## Real-Time Clock
 
