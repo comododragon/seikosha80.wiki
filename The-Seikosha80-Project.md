@@ -162,7 +162,7 @@ The figure below shows the schematic part related to the audio output:
 
 <img src="https://github.com/comododragon/seikosha80/blob/main/wiki/ns8002boardsch.jpeg?raw=true" alt="drawing" width="800"/>
 
-I had to add a resistor on the audio input because it was VERY LOUD. According to the NS8002 datasheet, ideally the gain should be regulated via the `Ri` and `Rf` resistors (`RA1` and `RA2` on my schematic, respectively). However these resistors are already in place on this small NS8002 board. I could replace one of the resistors (probably `RA1`), but I do not have any SMD resistor here and I am lazy. So, I decided to put a resistor on the audio input (`R3` on schematic) and it worked well enough. I am currently using 39k. It is still loud, but bearable.
+I had to add a resistor on the audio input because it was VERY LOUD. According to the NS8002 datasheet, ideally the gain should be regulated via the `Ri` and `Rf` resistors (`RB1` and `RB2` on my schematic, respectively). However these resistors are already in place on this small NS8002 board. I could replace one of the resistors (probably `RB1`), but I do not have any SMD resistor here and I am lazy. So, I decided to put a resistor on the audio input (`R3` on schematic) and it worked well enough. I am currently using 39k. It is still loud, but bearable.
 
 This small board comes with a form factor that is not compatible with the connectors that I used on PCB Revision 1c. The pinout is also incompatible, as I first made this interface to use with the LM386. This means that I have to adapt this small board to the expected pinout for PCB Rev. 1c.
 
