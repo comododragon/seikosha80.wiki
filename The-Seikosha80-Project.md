@@ -440,9 +440,13 @@ The schematic and PCB layout files are located in `schematics_layouts/`. Tool be
 
 ### Revision 1
 
-Below is a print of schematic for Revision 1:
+Below is a print of schematic for Revision 1 (using NS8002 audio amplifier):
 
 <img src="https://github.com/comododragon/seikosha80/blob/main/wiki/sch.jpeg?raw=true" alt="drawing" width="800"/>
+
+Below is a print of schematic for Revision 1 using the "old" LM386 amplifier:
+
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/sch_lm386.jpeg?raw=true" alt="drawing" width="800"/>
 
 The PDF file for Revision 1 can be found [here](https://github.com/comododragon/seikosha80/blob/main/schematics_layouts/rev1/kicadproj/output.pdf).
 
