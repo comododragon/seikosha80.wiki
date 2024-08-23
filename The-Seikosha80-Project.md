@@ -142,6 +142,38 @@ And below is the schematic part related to the DS3231 board, with all modificati
 
 ## Audio Amplifier and Speaker
 
+> **Note:** *For the "older" approach using LM386, see sub-section below.*
+
+I bought the following board containing an NS8002 (or equivalent) from AliExpress. I found this chip to be very interesting for multiple reasons:
+
+- **Single channel:** several audio boards for hobbyists are actually stereo. I don't need this, mono is fine by me;
+- **Low cost:** less than 2 US dollars;
+- **Low voltage:** Different from LM386, this one can work down to 3 Volts. This is below my expected minimum operating voltage (circa 3.3V).
+
+The figure below shows the schematic part related to the audio output:
+
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/ns8002boardsch.jpeg?raw=true" alt="drawing" width="800"/>
+
+I had to add a resistor on the audio input because it was VERY LOUD. According to the NS8002 datasheet, ideally the gain should be regulated via the `Ri` and `Rf` resistors (`RA1` and `RA2` on my schematic, respectively). However these resistors are already in place on this small NS8002 board. I could replace one of the resistors (probably `RA1`), but I do not have any SMD resistor here and I am lazy. So, I decided to put a resistor on the audio input (`R3` on schematic) and it worked well enough. I am currently using 39k. It is still loud, but bearable.
+
+This small board comes with a form factor that is not compatible with the connectors that I used on PCB Revision 1c. The pinout is also incompatible, as I first made this interface to use with the LM386. This means that I have to adapt this small board to the expected pinout for PCB Rev. 1c.
+
+Here are two pictures of my humble adapter for this board:
+
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/audio_ns8002_board.jpeg?raw=true" alt="drawing" width="600"/>
+
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/audio_ns8002_board_2.jpeg?raw=true" alt="drawing" width="600"/>
+
+Essentially I am just using a cut-down stripboard to reorder wiring according to the expected pinout on PCB, and I added a small "socket" to place the `R3` resistor. This means I can choose other resistance values and increase/decrease gain at my will.
+
+I wanted to use a connector on the PCB for the speaker, but there was not enough space when assembled on the main board. This is why the speaker connector is attached to the board via cables.
+
+The NS8002 small board is mounted on the back of the stripboard PCB using double-sided mounting tape. This tape provides enough isolation between the solders of both boards.
+
+### "Old" approach for Audio (LM386)
+
+> **Note:** *This section was written before using the NS8002. Bear that in mind when reading the statements below, as some of them are sorta outdated.*
+
 For the audio part I am simply using an LM386 board. These are readily available on hobbyist stores. For the speaker, I am currently using 8 Ohms, 0.5 W, but I intend to put something a bit stronger soon.
 
 This board - as almost any Arduino-hobbyist-ish boards - has a power LED. I intend to remove it in future revisions, but as of now I just left it. Since this board is only powered when a chime is being played, it does not affect much on the total power consumption.
@@ -428,17 +460,19 @@ These are located at `schematics_layouts/rev1/kicadproj_pcb_rev1b/` and `schemat
 
 ### Revision 1c
 
-I have decided to move on with Revision 1c of the PCB layout, since it allows me to change modules for me to test some different stuff. For now, I am using all the stuff I've mentioned for Revision 1. I have used the following stripboard:
+I have decided to move on with Revision 1c of the PCB layout, since it allows me to change modules for me to test some different stuff. For now, I am using all the stuff I've mentioned for Revision 1. I used the following stripboard:
 
 <img src="https://github.com/comododragon/seikosha80/blob/main/wiki/stripboard.jpeg?raw=true" alt="drawing" width="600"/>
 
-Here are some pictures of the assembled PCBs, plus the attached "daughter cards":
+Here are some pictures of the assembled PCB, plus the attached "daughter cards":
 
 <img src="https://github.com/comododragon/seikosha80/blob/main/wiki/board_rev1c.jpeg?raw=true" alt="drawing" width="600"/>
 
 <img src="https://github.com/comododragon/seikosha80/blob/main/wiki/board_rev1c_2.jpeg?raw=true" alt="drawing" width="600"/>
 
 <img src="https://github.com/comododragon/seikosha80/blob/main/wiki/board_rev1c_3.jpeg?raw=true" alt="drawing" width="600"/>
+
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/board_rev1c_4.jpeg?raw=true" alt="drawing" width="600"/>
 
 This has been working quite well, although there are some small issues:
 
@@ -448,6 +482,16 @@ This has been working quite well, although there are some small issues:
 Apart from that, it has been working amazingly well. After some struggle setting it up after power-up, it has been working flawlessly for several weeks now.
 
 Long story short, there are some visible issues to solve, but in overall, this has been a good prototype.
+
+#### Upgrade to new audio module
+
+After testing a bit with the NS8002 audio chip on the breaboard, I decided to upgrade my Rev. 1c board with this new audio board. The advantage of Rev. 1c and its "modular" approach is that I could easily swap from the LM386 daughter board to the NS8002 one.
+
+Here's a picture of the current assembly:
+
+<img src="https://github.com/comododragon/seikosha80/blob/main/wiki/board_rev1c_newaudio.jpeg?raw=true" alt="drawing" width="600"/>
+
+In summary: LOUD. I mean, not unbearable, but for sure it is noticeable from anywhere in the house. Now I have to test battery life.
 
 ## The old layout folder...
 
@@ -464,5 +508,4 @@ Potential improvements:
 	- Some watchdog logic to avoid deadlock states;
 	- Voltage monitoring would be interesting to fully shutdown the device if battery voltage gets too low;
 - **Test other audio modules** (ongoing)
-	- The voltage that the breadboard prototype reached is the lowest operating voltage for the LM386. If I want to go lower, I need another module;
-	- Currently testing the NS8002 Audio chip. IT IS REALLY LOUD. I am studying how to decrease gain and how to adapt this module to the Revision 1c board;
+	- Currently testing the NS8002 Audio chip.
